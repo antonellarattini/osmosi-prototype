@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Osmosi">
 <title>Osmosi — farmer app prototype</title>
 <meta name="description" content="Interactive concept prototype of Osmosi, a mobile app that helps farmers follow their irrigation water, turns and soil moisture.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236BD8F8'/%3E%3Cstop offset='1' stop-color='%235B97EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='27' fill='url(%23g)'/%3E%3Cpath d='M-4 60 C 8 52, 20 53, 25 63 C 30 73, 32 84, 50 85 C 66 86, 77 78, 75 65 C 73 54, 60 51, 47 48 C 32 45, 26 38, 29 28 C 33 17, 49 15, 59 19 C 69 23, 71 31, 74 38 C 78 47, 86 50, 104 42' fill='none' stroke='white' stroke-width='11.5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -36,6 +39,13 @@ a{color:#2F3447}a:hover{color:#1C1C1C}
 .seg button[aria-pressed="true"]{background:#1C1C1C;border-color:#1C1C1C;color:#FFFFFF}
 .seg button:focus-visible,.restart:focus-visible{outline:3px solid #38D5FF;outline-offset:2px}
 .restart{margin-top:14px;height:44px;padding:0 20px;border-radius:22px;background:#38D5FF;font-size:15px;font-weight:500}
+/* phones: the app fills the screen */
+html.mobile,html.mobile body{height:100%;overflow:hidden;background:#F2F2F0;overscroll-behavior:none}
+html.mobile .stage{display:block;min-height:0;padding:0}
+html.mobile .panel{display:none}
+html.mobile .phone-wrap{box-shadow:none;border-radius:0}
+html.mobile #app{border-radius:0;clip-path:none;touch-action:manipulation}
+html.mobile .sb{display:none !important}
 .note{margin-top:28px;padding:14px 16px;border-radius:18px;background:#FFFFFF;font-size:13px !important;line-height:19px !important;color:rgba(47,52,71,.85) !important}
 </style>
 </head>
@@ -66,7 +76,7 @@ a{color:#2F3447}a:hover{color:#1C1C1C}
 </main>
 
 <template id="tpl">
-<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F2F2F0;border-radius:48px;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#1C1C1C">
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F2F2F0;border-radius:{{$radius}};font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#1C1C1C">
 
 <!-- ONBOARDING 0 · SPLASH -->
 <div style="position:absolute;inset:0;z-index:7;opacity:{{splashOp}};transform:scale({{splashScale}});pointer-events:{{splashPE}};transition:opacity .6s ease, transform .6s ease">
@@ -342,8 +352,8 @@ a{color:#2F3447}a:hover{color:#1C1C1C}
 </div>
 
 <!-- STATUS BAR + HOME INDICATOR -->
-<div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 40px;font-size:16px;font-weight:500;color:{{statusCol}};z-index:9;pointer-events:none;transition:color .5s ease"><span>9:41</span><svg width="72" height="14" viewBox="0 0 72 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><circle cx="33" cy="11.5" r="1.8"/><path d="M26 5 Q33 -1 40 5 M29 8 Q33 4.5 37 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="46" y="1" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/><rect x="48" y="3" width="17" height="8" rx="2"/></svg></div>
-<div aria-hidden="true" style="position:absolute;left:128px;bottom:9px;width:134px;height:5px;border-radius:3px;background:{{statusCol}};z-index:9;transition:background .5s ease"></div>
+<div class="sb" aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 40px;font-size:16px;font-weight:500;color:{{statusCol}};z-index:9;pointer-events:none;transition:color .5s ease"><span>9:41</span><svg width="72" height="14" viewBox="0 0 72 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><circle cx="33" cy="11.5" r="1.8"/><path d="M26 5 Q33 -1 40 5 M29 8 Q33 4.5 37 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="46" y="1" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/><rect x="48" y="3" width="17" height="8" rx="2"/></svg></div>
+<div class="sb" aria-hidden="true" style="position:absolute;left:128px;bottom:9px;width:134px;height:5px;border-radius:3px;background:{{statusCol}};z-index:9;transition:background .5s ease"></div>
 </div>
 </template>
 
@@ -430,6 +440,7 @@ a{color:#2F3447}a:hover{color:#1C1C1C}
     }, true);
     render();
     return {
+      render,
       setProps(p) { Object.assign(comp.props, p); render(); },
       restart(p) { comp = new Component(Object.assign({}, comp.props, p || {})); render(); }
     };
@@ -492,7 +503,8 @@ class Component extends DCLogic {
       settings: [ { a:'Notifications', b:'Turns, alerts, consorzio', ic:'M6 16.5 V11 A6 6 0 0 1 18 11 V16.5 L19.5 18 H4.5 Z M10 20.5 H14' }, { a:'Privacy', b:'Only you and the consorzio see your water', ic:'M12 3.5 L19 6 V11.5 C19 16 16 19 12 20.5 C8 19 5 16 5 11.5 V6 Z' }, { a:'Language', b:'Italiano', ic:'M12 3.5 A8.5 8.5 0 1 0 12 20.5 A8.5 8.5 0 1 0 12 3.5 Z M3.5 12 H20.5 M12 3.5 C9.5 6 9.5 18 12 20.5 C14.5 18 14.5 6 12 3.5' }, { a:'Help and guide', b:'The app guide from your kit box', ic:'M12 3.5 A8.5 8.5 0 1 0 12 20.5 A8.5 8.5 0 1 0 12 3.5 Z M9.6 9.5 A2.5 2.5 0 1 1 12 12.4 V14 M12 17 V17.2' } ],
       days: [ { d:'Fri', sun:true, t:'32°', r:'0%', bg:'#F2F2F0' }, { d:'Sat', sun:true, t:'33°', r:'0%', bg:'#F2F2F0' }, { d:'Sun', cloud:true, t:'30°', r:'10%', bg:'#F2F2F0' }, { d:'Mon', cloud:true, t:'29°', r:'30%', bg:'#F2F2F0' }, { d:'Tue', rain:true, t:'26°', r:'70%', bg:'#38D5FF' } ],
       book: () => set({ booked: true }), booked: s.booked, notBooked: !s.booked,
-      statusCol: s.onb === 0 ? '#FFFFFF' : '#1C1C1C'
+      statusCol: s.onb === 0 ? '#FFFFFF' : '#1C1C1C',
+      $radius: window.__dcRadius || '48px'
     };
   }
 }
@@ -514,14 +526,33 @@ class Component extends DCLogic {
   document.getElementById('restart').addEventListener('click', () => app.restart({ startAt: 'Splash' }));
 
   const wrap = document.getElementById('phoneWrap'), phone = document.getElementById('app');
+  const tpl = document.getElementById('tpl'), tplSrc = tpl.innerHTML;
+  const isPhone = () => Math.min(innerWidth, screen.width) < 600 || (matchMedia('(pointer: coarse)').matches && innerWidth < 820 && innerHeight > innerWidth);
+  let lastH = 844;
   function fit() {
-    const narrow = innerWidth < 760;
-    const s = Math.min(1, (innerWidth - 24) / 390, narrow ? Infinity : (innerHeight - 48) / 844);
+    const mobile = isPhone();
+    document.documentElement.classList.toggle('mobile', mobile);
+    let s, H = 844;
+    if (mobile) {
+      const vw = window.visualViewport ? visualViewport.width : innerWidth;
+      const vh = window.visualViewport ? visualViewport.height : innerHeight;
+      s = vw / 390;
+      H = Math.round(vh / s);
+      window.__dcRadius = '0px';
+    } else {
+      const narrow = innerWidth < 760;
+      s = Math.min(1, (innerWidth - 24) / 390, narrow ? Infinity : (innerHeight - 48) / 844);
+      window.__dcRadius = '48px';
+    }
+    if (H !== lastH) { const k = H / 844; tpl.innerHTML = tplSrc.replace(/844px/g, H + 'px').replace('margin-top:300px', 'margin-top:' + Math.round(300 * k) + 'px').replace('top:195px', 'top:' + Math.round(195 * k) + 'px'); lastH = H; }
+    phone.style.height = H + 'px';
     phone.style.transform = 'scale(' + s + ')';
     wrap.style.width = 390 * s + 'px';
-    wrap.style.height = 844 * s + 'px';
-    wrap.style.borderRadius = 48 * s + 'px';
+    wrap.style.height = H * s + 'px';
+    wrap.style.borderRadius = mobile ? '0' : 48 * s + 'px';
+    app.render();
   }
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
   addEventListener('resize', fit); fit();
 })();
 </script>

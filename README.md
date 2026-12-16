@@ -11,6 +11,8 @@
 - Open the weather card on Home, and the "Ask the app" assistant from the Inbox
 - Switch the water availability scenario (Normal, Watch, Medium scarcity, Severe) from the panel beside the phone
 
+On a phone, the page opens straight into the app at full screen. On a computer, it shows the app in a phone frame beside a short description and the scenario controls.
+
 URL options: `?start=home` skips onboarding, and `?availability=severe` (or `normal`, `watch`, `medium`) sets the scenario.
 
 ## About
