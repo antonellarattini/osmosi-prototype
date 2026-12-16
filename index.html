@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osmosi — farmer app prototype</title>
+<meta name="description" content="Interactive concept prototype of Osmosi, a mobile app that helps farmers follow their irrigation water, turns and soil moisture.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236BD8F8'/%3E%3Cstop offset='1' stop-color='%235B97EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='27' fill='url(%23g)'/%3E%3Cpath d='M-4 60 C 8 52, 20 53, 25 63 C 30 73, 32 84, 50 85 C 66 86, 77 78, 75 65 C 73 54, 60 51, 47 48 C 32 45, 26 38, 29 28 C 33 17, 49 15, 59 19 C 69 23, 71 31, 74 38 C 78 47, 86 50, 104 42' fill='none' stroke='white' stroke-width='11.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E9E6;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#1C1C1C}
+button{font-family:inherit;border:0;cursor:pointer;padding:0;background:none;color:inherit}
+.scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;box-sizing:border-box}
+.scr::-webkit-scrollbar{display:none}
+.card{background:#FFFFFF;border-radius:28px;box-sizing:border-box}
+.lbl{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(47,52,71,.72)}
+.sub{font-size:14px;color:rgba(47,52,71,.72)}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,#38D5FF 0%,rgba(56,213,255,.55) 35%,rgba(56,213,255,0) 70%)}
+.warm{background:linear-gradient(150deg,#FFF2C8 0%,#F7C58A 100%);border:1.5px solid #E8A15A}
+a{color:#2F3447}a:hover{color:#1C1C1C}
+
+/* page around the phone */
+.stage{min-height:100vh;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:56px;padding:40px 24px}
+.phone-wrap{position:relative;flex:none;border-radius:48px;box-shadow:0 30px 80px rgba(22,24,58,.18),0 4px 14px rgba(22,24,58,.08)}
+#app{position:absolute;left:0;top:0;width:390px;height:844px;border-radius:48px;overflow:hidden;clip-path:inset(0 round 48px);transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.panel{max-width:360px;flex:1 1 300px}
+.panel .tag{display:inline-block;height:28px;padding:0 14px;border-radius:14px;background:#1C1C1C;color:#FFFFFF;font-size:12px;font-weight:500;letter-spacing:.08em;line-height:28px;text-transform:uppercase}
+.panel h1{margin:18px 0 0;font-size:56px;line-height:56px;font-weight:400;letter-spacing:-.03em}
+.panel .tagline{margin:6px 0 0;font-size:18px;color:rgba(47,52,71,.72)}
+.panel p{font-size:15px;line-height:22px;color:#2F3447}
+.panel h2{margin:28px 0 10px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(47,52,71,.72)}
+.panel ul{margin:0;padding-left:18px;font-size:15px;line-height:24px;color:#2F3447}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{height:40px;padding:0 16px;border-radius:20px;background:#FFFFFF;border:1.5px solid #D9D9D5;font-size:14px;font-weight:500;color:#1C1C1C}
+.seg button[aria-pressed="true"]{background:#1C1C1C;border-color:#1C1C1C;color:#FFFFFF}
+.seg button:focus-visible,.restart:focus-visible{outline:3px solid #38D5FF;outline-offset:2px}
+.restart{margin-top:14px;height:44px;padding:0 20px;border-radius:22px;background:#38D5FF;font-size:15px;font-weight:500}
+.note{margin-top:28px;padding:14px 16px;border-radius:18px;background:#FFFFFF;font-size:13px !important;line-height:19px !important;color:rgba(47,52,71,.85) !important}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="phone-wrap" id="phoneWrap"><div id="app" aria-label="Osmosi app prototype"></div></div>
+  <aside class="panel">
+    <span class="tag">Concept prototype</span>
+    <h1>Osmosi</h1>
+    <p class="tagline">Water Made Clear</p>
+    <p>An interactive prototype of a mobile app that shows farmers in an irrigation consortium when their water turn is, how much water is available this season, and how dry their soil is, using a water monitor on the canal and soil probes in the field.</p>
+    <h2>Try it</h2>
+    <ul>
+      <li>Tap the splash screen, then go through the two onboarding steps.</li>
+      <li>Swipe left and right, or use the tab bar, to move between Home, Water, Soil, Inbox and Profile.</li>
+      <li>Open the weather card on Home, and “Ask the app” in the Inbox.</li>
+    </ul>
+    <h2>Water availability scenario</h2>
+    <div class="seg" id="levels" role="group" aria-label="Water availability scenario">
+      <button type="button" data-level="Normal">Normal</button>
+      <button type="button" data-level="Watch">Watch</button>
+      <button type="button" data-level="Medium scarcity">Medium</button>
+      <button type="button" data-level="Severe">Severe</button>
+    </div>
+    <button type="button" class="restart" id="restart">Restart from the splash screen</button>
+    <p class="note">This is a design concept, not an official product of Consorzio Est Ticino Villoresi or any other organisation. Farmers, plots and figures shown are illustrative.</p>
+  </aside>
+</main>
+
+<template id="tpl">
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F2F2F0;border-radius:48px;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#1C1C1C">
+
+<!-- ONBOARDING 0 · SPLASH -->
+<div style="position:absolute;inset:0;z-index:7;opacity:{{splashOp}};transform:scale({{splashScale}});pointer-events:{{splashPE}};transition:opacity .6s ease, transform .6s ease">
+<div class="scr" style="background:linear-gradient(180deg,#6BD8F8 0%,#5B97EE 100%);display:flex;flex-direction:column;align-items:center;padding:0 24px">
+<div style="position:absolute;left:25px;top:195px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 68%)"></div>
+<svg width="132" height="132" viewBox="0 0 100 100" role="img" aria-label="Osmosi logo" style="margin-top:300px;position:relative;border-radius:34px;box-shadow:0 12px 30px rgba(26,51,128,.25)"><defs><linearGradient id="lg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BD8F8"/><stop offset="1" stop-color="#5B97EE"/></linearGradient></defs><rect width="100" height="100" rx="27" fill="url(#lg0)"/><path d="M-4 60 C 8 52, 20 53, 25 63 C 30 73, 32 84, 50 85 C 66 86, 77 78, 75 65 C 73 54, 60 51, 47 48 C 32 45, 26 38, 29 28 C 33 17, 49 15, 59 19 C 69 23, 71 31, 74 38 C 78 47, 86 50, 104 42" fill="none" stroke="#FFFFFF" stroke-width="11.5" stroke-linecap="round"/></svg>
+<h1 style="margin:28px 0 0;font-size:48px;font-weight:400;letter-spacing:-.03em;color:#FFFFFF;position:relative">Osmosi</h1>
+<p style="margin:8px 0 0;font-size:17px;color:rgba(255,255,255,.9);position:relative">Water Made <b style="font-weight:500">Clear</b></p>
+<div style="margin:auto 0 46px;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="height:26px;padding:0 12px;border-radius:13px;background:rgba(22,24,58,.28);color:#FFFFFF;font-size:11px;font-weight:500;letter-spacing:.08em;line-height:26px">CONCEPT PROTOTYPE</span><p style="margin:0;font-size:13px;color:rgba(255,255,255,.9)">Pilot with Consorzio Est Ticino Villoresi</p></div>
+<button onClick="{{goOnb1}}" aria-label="Open Osmosi" style="position:absolute;inset:0;background:transparent"></button>
+</div>
+</div>
+
+<!-- ONBOARDING 1 · VERIFY -->
+<div style="position:absolute;inset:0;z-index:6;background:#F2F2F0;opacity:{{onbOp}};transform:scale({{onbScale}});pointer-events:{{onbPE}};transition:opacity .55s ease, transform .55s ease"><div style="position:absolute;inset:0;overflow:hidden"><div style="display:flex;width:780px;height:844px;transform:translateX({{stepX}});transition:transform .6s cubic-bezier(.65,0,.35,1)">
+<div style="width:390px;height:844px;position:relative;flex:none;opacity:{{s1Op}};transition:opacity .6s ease">
+<div class="scr" style="padding:60px 16px 32px;display:flex;flex-direction:column">
+<div style="height:5px"></div>
+<h1 style="margin:20px 8px 0;font-size:40px;line-height:42px;font-weight:400;letter-spacing:-.03em">Welcome to<br>Osmosi</h1>
+<p style="margin:12px 8px 0;font-size:15px;line-height:21px;color:rgba(47,52,71,.72)">Excited to follow your water? Let’s check your plot with the consorzio first.</p>
+<div class="card" style="margin-top:18px;padding:20px 24px">
+<div style="height:120px;border-radius:18px;background:#D9F6FF;border:2px dashed #38D5FF;display:flex;align-items:center;justify-content:center"><div style="width:160px;height:84px;border-radius:10px;background:#FFFFFF;display:flex;gap:12px;align-items:center;padding:0 14px;box-sizing:border-box"><span style="width:34px;height:34px;border-radius:50%;background:#E6E6E3"></span><span style="display:flex;flex-direction:column;gap:6px"><span style="font-size:8px;color:#8E8E8E">CARTA D’IDENTITÀ</span><span style="width:80px;height:7px;border-radius:3px;background:#E6E6E3"></span><span style="width:60px;height:7px;border-radius:3px;background:#E6E6E3"></span></span></div></div>
+<button style="margin-top:12px;width:100%;height:40px;border-radius:20px;background:#1C1C1C;color:#FFFFFF;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="6" width="17" height="12" rx="2"/><circle cx="9" cy="11.5" r="2"/><path d="M13.5 10 H17.5 M13.5 13.5 H16.5"/></svg>Scan your ID</button>
+</div>
+<label for="lcc" class="lbl" style="margin:20px 8px 8px">Land contract code</label>
+<input id="lcc" value="LMB-0412-7781" readonly style="height:56px;border-radius:18px;border:1.5px solid #1C1C1C;padding:0 18px;font:500 17px 'Bricolage Grotesque',sans-serif;color:#1C1C1C;background:#FFFFFF;outline:none">
+<div class="card" style="margin-top:16px;padding:16px 18px;border-radius:18px;display:flex;gap:12px;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8"><path d="M12 3.5 L19 6 V11.5 C19 16 16 19 12 20.5 C8 19 5 16 5 11.5 V6 Z"/></svg><span class="sub" style="font-size:13px">Used to verify you farm this plot.</span></div>
+<button onClick="{{goOnb2}}" style="margin-top:auto;height:58px;border-radius:29px;background:#1C1C1C;color:#FFFFFF;font-size:17px;font-weight:500">Verify me</button>
+</div>
+</div>
+
+<!-- ONBOARDING 2 · DEVICES INSTALLED -->
+<div style="width:390px;height:844px;position:relative;flex:none;opacity:{{s2Op}};transition:opacity .6s ease">
+<div class="scr" style="padding:60px 16px 32px;display:flex;flex-direction:column">
+<div style="height:5px"></div>
+<h1 style="margin:20px 8px 0;font-size:40px;line-height:42px;font-weight:400;letter-spacing:-.03em">Your devices<br>are installed</h1>
+<div style="margin-top:22px;height:180px;border-radius:28px;background:#D9F6FF;overflow:hidden">
+<svg width="358" height="180" viewBox="0 0 358 180" role="img" aria-label="Water monitor on the canal bank and a soil probe in the field"><path d="M0 120 L190 120 L222 180 L0 180 Z" fill="#EAE3D6"/><path d="M0 120 L190 120 L222 180" fill="none" stroke="#A39B8B" stroke-width="2"/><path d="M206 150 Q226 146 246 150 T286 150 T326 150 T358 150 L358 180 L222 180 Z" fill="#8FE3FA"/><path d="M206 150 Q226 146 246 150 T286 150 T326 150 T358 150" fill="none" stroke="#38D5FF" stroke-width="3"/><path d="M286 40 L286 140" stroke="#38D5FF" stroke-width="2" stroke-dasharray="5 5"/><path d="M80 100 L80 72 C80 40 98 28 130 26 L262 23" fill="none" stroke="#1C1C1C" stroke-width="16" stroke-linecap="round"/><path d="M80 100 L80 72 C80 40 98 28 130 26 L262 23" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/><path d="M58 120 C60 110 72 108 76 98 L84 98 C88 108 100 110 102 120 Z" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="2"/><rect x="262" y="18" width="50" height="20" rx="6" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="2"/><path d="M150 114 L150 162" stroke="#1C1C1C" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="111" r="6" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="2"/></svg>
+</div>
+<div class="card" style="margin-top:16px;padding:16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M5 9 Q12 3 19 9 M8 12 Q12 8.5 16 12"/><circle cx="12" cy="15.5" r="1.6"/></svg></span><span style="flex:1"><b style="font-weight:500;font-size:15px;display:block">Water monitor</b><span class="sub" style="font-size:12px">on the bank of Roggia Comuna</span></span><span style="width:28px;height:28px;border-radius:50%;background:#3FAF6B;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5 L10 17 L19 7.5"/></svg></span></div>
+<div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:14px;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M12 3 V21 M9 6 H15"/></svg></span><span style="flex:1"><b style="font-weight:500;font-size:15px;display:block">Soil probes · 2</b><span class="sub" style="font-size:12px">in your maize and alfalfa</span></span><span style="width:28px;height:28px;border-radius:50%;background:#3FAF6B;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5 L10 17 L19 7.5"/></svg></span></div>
+</div>
+<div class="card" style="margin-top:16px;padding:16px 18px;display:flex;gap:12px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" style="flex:none"><path d="M4 8 L12 4 L20 8 V16 L12 20 L4 16 Z M4 8 L12 12 L20 8 M12 12 V20"/></svg><span class="sub" style="font-size:13px;line-height:19px">Installed by the Osmosi team with Consorzio Est Ticino Villoresi on 12 February. Find your guide in the kit box!</span></div>
+<button onClick="{{goApp}}" style="margin-top:auto;height:58px;border-radius:29px;background:#38D5FF;color:#1C1C1C;font-size:17px;font-weight:500">Go to my farm</button>
+</div>
+</div>
+</div></div>
+<div style="position:absolute;left:24px;top:60px;display:flex;align-items:center;gap:8px"><span style="width:36px;height:5px;border-radius:3px;background:#1C1C1C"></span><span style="width:36px;height:5px;border-radius:3px;background:#E6E6E3;overflow:hidden;display:block"><span style="display:block;height:5px;width:{{fill2}};border-radius:3px;background:#1C1C1C;transition:width .6s cubic-bezier(.65,0,.35,1)"></span></span><span class="lbl" style="margin-left:6px">Step {{stepN}} of 2</span></div>
+</div>
+
+<!-- MAIN APP -->
+<div style="position:absolute;inset:0;opacity:{{appOp}};transform:translateY({{appY}}) scale({{appScale}});transition:opacity .6s ease .1s, transform .7s cubic-bezier(.2,.8,.2,1) .1s">
+<div onPointerDown="{{swipeStart}}" onPointerMove="{{swipeMove}}" onPointerUp="{{swipeEnd}}" onPointerLeave="{{swipeEnd}}" onPointerCancel="{{swipeEnd}}" style="position:absolute;inset:0;overflow:hidden;touch-action:pan-y">
+<div style="display:flex;width:1950px;height:844px;transform:translateX({{trackX}});transition:{{trackTr}}">
+
+<!-- A · HOME -->
+<div style="width:390px;height:844px;position:relative;flex:none"><div class="scr" style="padding:56px 16px 110px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 8px"><div><div class="lbl">Roggia Comuna · Zone 3</div><h1 style="margin:8px 0 0;font-size:40px;line-height:42px;font-weight:400;letter-spacing:-.03em">Buongiorno,<br>Davide</h1></div><button onClick="{{goProfile}}" aria-label="Profile" style="width:52px;height:52px;border-radius:50%;background:#16183A;color:#FFFFFF;font-size:18px;font-weight:500;margin-top:24px">D</button></div>
+<button onClick="{{goWater}}" style="margin-top:18px;width:100%;height:48px;border-radius:24px;background:{{availTint}};border:2px solid {{accent}};display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font-size:15px;font-weight:500;color:#1C1C1C"><span style="width:12px;height:12px;border-radius:50%;background:{{accent}};flex:none"></span><span style="flex:1;text-align:left">{{bannerText}}</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg></button>
+<div style="margin-top:16px;height:208px;border-radius:28px;background:#16183A;position:relative;overflow:hidden;color:#FFFFFF">
+<svg width="150" height="240" viewBox="0 0 150 240" aria-hidden="true" style="position:absolute;left:165px;top:-8px"><path d="M60 -10 C 30 40, 95 70, 75 112 C 55 152, 100 182, 92 250" fill="none" stroke="#2F3A77" stroke-width="40" stroke-linecap="round"/><path d="M60 -10 C 30 40, 95 70, 75 112 C 55 152, 100 182, 92 250" fill="none" stroke="#9FB8E8" stroke-width="30" stroke-dasharray="0.1 4" stroke-linecap="round" opacity=".7"/></svg>
+<div class="glow" style="left:195px;top:92px;width:80px;height:80px"></div>
+<span style="position:absolute;left:229px;top:126px;width:12px;height:12px;border-radius:50%;background:#FFFFFF"></span><span style="position:absolute;left:270px;top:124px;font-size:12px;font-weight:500">Paolo</span>
+<span style="position:absolute;left:215px;top:30px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45)"></span><span style="position:absolute;left:262px;top:78px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45)"></span>
+<span style="position:absolute;left:214px;top:155px;width:10px;height:10px;border-radius:50%;border:2px solid #FFFFFF"></span><span style="position:absolute;left:176px;top:154px;font-size:12px;font-weight:500;color:rgba(255,255,255,.7)">Anna</span>
+<span style="position:absolute;left:252px;top:183px;width:14px;height:14px;border-radius:50%;border:3px solid #38D5FF"></span><span style="position:absolute;left:280px;top:184px;font-size:12px;font-weight:500">You</span>
+<div class="lbl" style="position:absolute;left:22px;top:22px;color:rgba(255,255,255,.7)">Your next turn</div>
+<div style="position:absolute;left:20px;top:36px;font-size:62px;line-height:60px;font-weight:300;letter-spacing:-.05em">Thu<br><span style="color:#38D5FF">9:00</span></div>
+<span style="position:absolute;left:22px;top:166px;height:30px;padding:0 14px;border-radius:15px;background:#2F3447;font-size:13px;font-weight:500;line-height:30px">in 3 days</span><span style="position:absolute;left:122px;top:173px;font-size:13px;color:rgba(255,255,255,.7)">after Anna</span>
+</div>
+<div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<button onClick="{{goWater}}" class="card" style="height:196px;position:relative;overflow:hidden;text-align:center">
+<span style="position:absolute;left:16px;top:16px;width:40px;height:40px;border-radius:14px;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8"><path d="M12 3.5 C12 3.5 6.5 10 6.5 14 A5.5 5.5 0 0 0 17.5 14 C17.5 10 12 3.5 12 3.5 Z"/></svg></span><span class="lbl" style="position:absolute;right:18px;top:30px">Water</span>
+<span class="glow" style="left:44px;top:62px;width:84px;height:84px"></span>
+<svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true" style="position:absolute;left:32px;top:50px"><circle cx="54" cy="54" r="48" fill="none" stroke="#E6E6E3" stroke-width="7"/><circle cx="54" cy="54" r="48" fill="none" stroke="#1C1C1C" stroke-width="7" stroke-dasharray="286.5 301.6" transform="rotate(-90 54 54)" stroke-linecap="round"/></svg>
+<span style="position:absolute;left:0;right:0;top:80px;font-size:24px;letter-spacing:-.02em">1,380</span><span style="position:absolute;left:0;right:0;top:110px;font-size:11px;color:rgba(47,52,71,.72)">m³ arrived</span>
+<span class="sub" style="position:absolute;left:0;right:0;top:166px;font-size:13px">95% of your share</span>
+</button>
+<button onClick="{{goSoil}}" class="warm" style="height:196px;border-radius:28px;position:relative;overflow:hidden;text-align:center">
+<span style="position:absolute;left:80px;top:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,92,.9),rgba(255,209,92,0) 70%)"></span>
+<span style="position:absolute;left:16px;top:16px;width:40px;height:40px;border-radius:14px;background:#FFE4AE;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5 V11.5 M12 11.5 C12 7.5 9 5.5 5 5.5 C5 9.5 8 11.5 12 11.5 Z M12 13 C12 9 15 7 19 7 C19 11 16 13 12 13 Z"/></svg></span>
+<span style="position:absolute;right:16px;top:23px;height:26px;padding:0 14px;border-radius:13px;background:#E8A15A;color:#FFFFFF;font-size:11px;font-weight:500;letter-spacing:.08em;line-height:26px">DRY</span>
+<svg width="78" height="100" viewBox="0 0 78 100" aria-hidden="true" style="position:absolute;left:calc(50% - 39px);top:58px"><path d="M39 0 C39 0 0 46 0 62 A39 39 0 0 0 78 62 C78 46 39 0 39 0 Z" fill="#FFF6E8"/><path d="M0.6 66 Q20 60 39 66 T77.4 66 A39 39 0 0 1 0.6 66 Z" fill="#E6A15C"/></svg>
+<span style="position:absolute;left:0;right:0;top:110px;font-size:24px;letter-spacing:-.02em;color:#6B3A0E">36%</span>
+<span style="position:absolute;left:0;right:0;top:166px;font-size:13px;font-weight:500;color:#6B3A0E">Needs water soon</span>
+</button>
+</div>
+<button onClick="{{openWeather}}" class="card" style="margin-top:12px;width:100%;height:60px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:24px"><span style="width:40px;height:40px;border-radius:14px;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M8 18.5 H17 A3.5 3.5 0 0 0 17 11.5 A5 5 0 0 0 7.6 12.6 A3 3 0 0 0 8 18.5 Z"/><path d="M9 7 A3 3 0 0 1 13.5 6.2 M7 3.5 V5 M3.5 7 H5"/></svg></span><span style="flex:1;text-align:left;font-size:16px;font-weight:500">31° · no rain for 5 days</span><span style="width:32px;height:32px;border-radius:50%;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg></span></button>
+</div></div>
+
+<!-- B · WATER -->
+<div style="width:390px;height:844px;position:relative;flex:none"><div class="scr" style="padding:56px 16px 110px">
+<div class="lbl" style="padding:0 8px">Roggia Comuna · Zone 3</div>
+<h1 style="margin:6px 8px 0;font-size:40px;font-weight:400;letter-spacing:-.03em">Water</h1>
+<div class="card" style="margin-top:14px;height:44px;border-radius:22px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">
+<button onClick="{{segA}}" style="border-radius:18px;font-size:14px;font-weight:500;background:{{segABg}};color:{{segACol}}">Availability</button><button onClick="{{segU}}" style="border-radius:18px;font-size:14px;font-weight:500;background:{{segUBg}};color:{{segUCol}}">My usage</button><button onClick="{{segT}}" style="border-radius:18px;font-size:14px;font-weight:500;background:{{segTBg}};color:{{segTCol}}">Turns</button>
+</div>
+<sc-if value="{{segAvail}}">
+<div style="margin-top:14px;border-radius:28px;background:#16183A;color:#FFFFFF;padding:20px;position:relative;overflow:hidden">
+<span style="position:absolute;right:-30px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,{{accent}},rgba(0,0,0,0) 70%);opacity:.8"></span>
+<div class="lbl" style="color:rgba(255,255,255,.7);position:relative">Estimated availability · next 14 days</div>
+<div style="font-size:34px;letter-spacing:-.02em;margin-top:6px;position:relative">{{levelName}}</div>
+<p style="margin:6px 0 0;font-size:13px;line-height:18px;color:rgba(255,255,255,.7);max-width:300px;position:relative">{{levelNote}}</p>
+<div style="position:relative;margin-top:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+<span style="height:8px;border-radius:4px;background:#38D5FF;opacity:{{op0}}"></span><span style="height:8px;border-radius:4px;background:#F2C94C;opacity:{{op1}}"></span><span style="height:8px;border-radius:4px;background:#E8A15A;opacity:{{op2}}"></span><span style="height:8px;border-radius:4px;background:#E0605A;opacity:{{op3}}"></span>
+<span style="font-size:11px;color:rgba(255,255,255,.6)">Normal</span><span style="font-size:11px;color:rgba(255,255,255,.6)">Watch</span><span style="font-size:11px;color:rgba(255,255,255,.6)">Medium</span><span style="font-size:11px;color:rgba(255,255,255,.6)">Severe</span>
+<span style="position:absolute;top:-5px;left:{{markerLeft}};width:12px;height:12px;border-radius:50%;background:#FFFFFF;border:3px solid {{accent}}"></span>
+</div>
+</div>
+<div class="card" style="margin-top:14px;padding:18px 20px">
+<div class="lbl">Your water · last 5 turns</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><div><div style="font-size:30px;letter-spacing:-.02em">1,380 m³</div><div class="sub" style="font-size:13px">of 1,450 m³ share</div></div>
+<div style="display:flex;gap:9px;align-items:flex-end;height:60px"><sc-for list="{{bars}}" as="b"><span style="width:24px;height:60px;border-radius:7px;background:#E6E6E3;display:flex;align-items:flex-end;overflow:hidden"><span style="width:24px;height:{{b.h}};border-radius:7px;background:{{b.c}}"></span></span></sc-for></div></div>
+<p style="margin:12px 0 0;font-size:11px;color:#8E8E8E">Never used for billing. Only you and the consorzio see it.</p>
+<div style="display:flex;gap:18px;margin-top:12px;font-size:12px;color:rgba(47,52,71,.72)"><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#1C1C1C"></span>received</span><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#E6E6E3"></span>your share</span><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#38D5FF"></span>last turn</span></div>
+</div>
+<div style="margin-top:14px;height:150px;border-radius:28px;background:#D9F6FF;position:relative;overflow:hidden">
+<svg width="358" height="150" viewBox="0 0 358 150" aria-hidden="true" style="position:absolute;inset:0"><path d="M60 100 C 110 98, 140 102, 180 96 C 230 89, 270 96, 324 86" fill="none" stroke="#16183A" stroke-width="4" stroke-linecap="round"/><path d="M220 94 C 232 108, 246 118, 262 124" fill="none" stroke="#16183A" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="264" cy="126" r="7" fill="#E8A15A" stroke="#FFFFFF" stroke-width="3"/><circle cx="38" cy="104" r="23" fill="#38D5FF" stroke="#FFFFFF" stroke-width="3"/></svg>
+<span class="lbl" style="position:absolute;right:20px;top:16px;color:#16183A">From lake to field</span>
+<span style="position:absolute;left:14px;top:44px;font-size:13px;font-weight:500;color:#16183A">Lago Maggiore</span><span style="position:absolute;left:14px;top:61px;font-size:11px;color:#16183A">intake 62% of usual</span>
+<span style="position:absolute;left:150px;top:72px;font-size:13px;font-weight:500;color:#16183A">Canale Villoresi</span><span style="position:absolute;left:278px;top:117px;font-size:12px;font-weight:500;color:#16183A">Your bocca</span>
+</div>
+</sc-if>
+<sc-if value="{{segUsage}}">
+<div class="card" style="margin-top:14px;padding:18px 20px">
+<div class="lbl">Your water · last 5 turns</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><div><div style="font-size:30px;letter-spacing:-.02em">1,380 m³</div><div class="sub" style="font-size:13px">of 1,450 m³ share</div></div>
+<div style="display:flex;gap:9px;align-items:flex-end;height:60px"><sc-for list="{{bars}}" as="b"><span style="width:24px;height:60px;border-radius:7px;background:#E6E6E3;display:flex;align-items:flex-end;overflow:hidden"><span style="width:24px;height:{{b.h}};border-radius:7px;background:{{b.c}}"></span></span></sc-for></div></div>
+<p style="margin:12px 0 0;font-size:11px;color:#8E8E8E">Never used for billing. Only you and the consorzio see it.</p>
+<div style="display:flex;gap:18px;margin-top:12px;font-size:12px;color:rgba(47,52,71,.72)"><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#1C1C1C"></span>received</span><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#E6E6E3"></span>your share</span><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#38D5FF"></span>last turn</span></div>
+</div>
+<div class="card" style="margin-top:14px;padding:8px 20px">
+<sc-for list="{{usage}}" as="u"><div style="display:flex;justify-content:space-between;align-items:center;height:48px;border-bottom:1px solid #F2F2F0"><span style="font-size:15px;font-weight:500">{{u.d}}</span><span class="sub" style="font-size:13px">{{u.r}} of {{u.s}} m³</span><span style="font-size:14px;font-weight:500;width:44px;text-align:right">{{u.p}}</span></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{segTurns}}">
+<div class="card" style="margin-top:14px;padding:8px 16px">
+<sc-for list="{{turns}}" as="t"><div style="display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid #F2F2F0"><span style="width:10px;height:10px;border-radius:50%;background:{{t.dot}}"></span><span style="flex:1"><b style="font-weight:500;font-size:15px;display:block">{{t.n}}</b><span class="sub" style="font-size:12px">{{t.h}}</span></span><span style="height:26px;padding:0 12px;border-radius:13px;background:{{t.bg}};color:{{t.col}};font-size:12px;font-weight:500;line-height:26px">{{t.s}}</span></div></sc-for>
+</div>
+<p class="sub" style="margin:12px 8px 0;font-size:12px">You see names and turn times only. How much each farmer uses stays private.</p>
+</sc-if>
+</div></div>
+
+<!-- C · SOIL -->
+<div style="width:390px;height:844px;position:relative;flex:none"><div class="scr" style="padding:56px 16px 110px">
+<div class="lbl" style="padding:0 8px">Cascina Verde · 28 ha</div>
+<h1 style="margin:6px 8px 0;font-size:40px;font-weight:400;letter-spacing:-.03em">Soil</h1>
+<div class="card" style="margin-top:14px;padding:20px;position:relative">
+<div style="display:flex;justify-content:space-between"><span class="lbl">Soil moisture · now</span><span style="font-size:12px;color:#8E8E8E">updated 4 min ago</span></div>
+<div style="margin-top:14px;background:#F6F3EE;border:2px solid #E6E6E3;border-radius:10px;padding:14px 12px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:12px 0;justify-items:center;position:relative">
+<sc-for list="{{dots}}" as="d"><span style="width:14px;height:14px;border-radius:50%;background:{{d.c}}"></span></sc-for>
+<span style="position:absolute;left:30px;top:30px;height:30px;padding:0 12px;border-radius:15px;background:#1C1C1C;color:#FFFFFF;font-size:12px;font-weight:500;line-height:30px">P1 : 41%</span>
+<span style="position:absolute;right:24px;bottom:18px;height:30px;padding:0 12px;border-radius:15px;background:#1C1C1C;color:#FFFFFF;font-size:12px;font-weight:500;line-height:30px">P2 : 28%</span>
+</div>
+<div style="margin-top:16px;height:8px;border-radius:4px;background:linear-gradient(90deg,#E6A15C,#EBDCC6,#38D5FF)"></div>
+<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:500"><span style="color:#8A4B14">Needs water</span><span style="color:#1C7FA0">Hydrated</span></div>
+</div>
+<div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div class="warm" style="height:136px;border-radius:28px;padding:16px;box-sizing:border-box;position:relative;overflow:hidden"><span style="position:absolute;right:-20px;top:-30px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,92,.9),rgba(255,209,92,0) 70%)"></span><div class="lbl" style="color:#8A4B14;position:relative">Field average</div><div style="display:flex;align-items:center;gap:10px;margin-top:8px;position:relative"><svg width="40" height="52" viewBox="0 0 78 100" aria-hidden="true"><path d="M39 0 C39 0 0 46 0 62 A39 39 0 0 0 78 62 C78 46 39 0 39 0 Z" fill="#FFF6E8"/><path d="M0.6 66 Q20 60 39 66 T77.4 66 A39 39 0 0 1 0.6 66 Z" fill="#E6A15C"/></svg><span style="font-size:34px;letter-spacing:-.02em;color:#6B3A0E">36%</span></div><div style="font-size:13px;font-weight:500;color:#6B3A0E;margin-top:8px;position:relative">Needs water soon</div></div>
+<div style="height:136px;border-radius:28px;padding:16px;box-sizing:border-box;position:relative;overflow:hidden;background:linear-gradient(150deg,#FFD98A,#EE9446)"><div class="lbl" style="color:#8A4B14">Prediction</div><div style="font-size:24px;line-height:26px;letter-spacing:-.02em;color:#6B3A0E;margin-top:6px">Dry by<br>Thursday</div><svg width="140" height="34" viewBox="0 0 140 40" aria-hidden="true" style="position:absolute;left:16px;bottom:10px"><path d="M0 8 C 30 12, 60 18, 90 28 C 105 33, 115 36, 120 37" fill="none" stroke="#6B3A0E" stroke-width="3" stroke-linecap="round"/><path d="M120 37 C 126 20, 132 10, 140 6" fill="none" stroke="#1C7FA0" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/><line x1="0" y1="30" x2="140" y2="30" stroke="#8A4B14" stroke-opacity=".5" stroke-dasharray="2 3"/></svg></div>
+</div>
+<div class="card" style="margin-top:12px;padding:6px 20px">
+<div style="display:flex;align-items:center;gap:12px;height:54px;border-bottom:1px solid #F2F2F0"><span style="width:12px;height:12px;border-radius:50%;background:#38D5FF"></span><span style="flex:1"><b style="font-weight:500;font-size:14px;display:block">Probe 1 · north, maize</b><span style="font-size:12px;font-weight:500;color:#1C7FA0">41% · hydrated</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8E8E8E" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg></div>
+<div style="display:flex;align-items:center;gap:12px;height:54px"><span style="width:12px;height:12px;border-radius:50%;background:#E6A15C"></span><span style="flex:1"><b style="font-weight:500;font-size:14px;display:block">Probe 2 · south-east, alfalfa</b><span style="font-size:12px;font-weight:500;color:#8A4B14">28% · needs water</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8E8E8E" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg></div>
+</div>
+</div></div>
+
+<!-- D · INBOX -->
+<div style="width:390px;height:844px;position:relative;flex:none"><div class="scr" style="padding:56px 16px 110px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px"><h1 style="margin:28px 0 0;font-size:40px;font-weight:400;letter-spacing:-.03em">Inbox</h1><button style="margin-top:28px;height:40px;padding:0 16px;border-radius:20px;background:#1C1C1C;color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5 V19 M5 12 H19"/></svg>New request</button></div>
+<div class="card" style="margin-top:14px;height:44px;border-radius:22px;padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{filters}}" as="f"><button onClick="{{f.pick}}" style="border-radius:18px;font-size:14px;font-weight:500;background:{{f.bg}};color:{{f.col}}">{{f.n}}</button></sc-for>
+</div>
+<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{msgs}}" as="m"><button onClick="{{m.open}}" class="card" style="padding:16px 14px;display:flex;gap:14px;text-align:left;border-radius:24px;position:relative">
+<span style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:{{m.rad}};background:{{m.av}};color:#FFFFFF;font-size:16px;font-weight:500;overflow:hidden">
+<sc-if value="{{m.kC}}">C</sc-if>
+<sc-if value="{{m.kDot}}"><span style="width:18px;height:18px;border-radius:50%;background:{{m.dot}}"></span></sc-if>
+<sc-if value="{{m.kLogo}}"><svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BD8F8"/><stop offset="1" stop-color="#5B97EE"/></linearGradient></defs><rect width="100" height="100" rx="27" fill="url(#lg2)"/><path d="M-4 60 C 8 52, 20 53, 25 63 C 30 73, 32 84, 50 85 C 66 86, 77 78, 75 65 C 73 54, 60 51, 47 48 C 32 45, 26 38, 29 28 C 33 17, 49 15, 59 19 C 69 23, 71 31, 74 38 C 78 47, 86 50, 104 42" fill="none" stroke="#FFFFFF" stroke-width="11.5" stroke-linecap="round"/></svg></sc-if>
+<sc-if value="{{m.kProbe}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M12 7 V20"/><circle cx="12" cy="5" r="1.8"/></svg></sc-if>
+<sc-if value="{{m.kPerson}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5 C4.5 16 8 14 12 14 C16 14 19.5 16 19.5 20.5"/></svg></sc-if>
+</span>
+<span style="flex:1;min-width:0"><b style="font-weight:500;font-size:15px;display:block">{{m.t}}</b><span class="sub" style="font-size:13px;line-height:18px;display:block;margin-top:3px">{{m.s}}</span></span>
+<span style="font-size:12px;color:#8E8E8E">{{m.time}}</span>
+<sc-if value="{{m.unread}}"><span style="position:absolute;right:16px;bottom:18px;width:10px;height:10px;border-radius:50%;background:#38D5FF"></span></sc-if>
+</button></sc-for>
+</div>
+</div></div>
+
+<!-- E · PROFILE -->
+<div style="width:390px;height:844px;position:relative;flex:none"><div class="scr" style="padding:60px 16px 110px">
+<div style="display:flex;align-items:center;gap:16px;padding:0 8px"><span style="width:64px;height:64px;border-radius:50%;background:#16183A;color:#FFFFFF;font-size:28px;display:flex;align-items:center;justify-content:center">D</span><span><span style="font-size:34px;letter-spacing:-.02em;display:block">Davide</span><span class="sub">Cascina Verde · Treviglio (BG)</span></span></div>
+<div class="card" style="margin-top:18px;padding:16px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">
+<span><span style="font-size:22px;display:block">28 ha</span><span class="sub" style="font-size:12px">farm size</span></span><span><span style="font-size:15px;display:block;padding-top:5px;white-space:nowrap">Maize, alfalfa</span><span class="sub" style="font-size:12px">crops</span></span><span><span style="font-size:22px;display:block">Zone 3</span><span class="sub" style="font-size:12px">Roggia Comuna</span></span>
+</div>
+<button onClick="{{goSoil}}" class="card" style="margin-top:12px;width:100%;padding:12px;display:flex;align-items:center;gap:14px;text-align:left;border-radius:24px"><span style="width:84px;height:60px;border-radius:14px;background:#F6F3EE;display:grid;grid-template-columns:repeat(6,8px);gap:4px;padding:8px;box-sizing:border-box"><sc-for list="{{thumb}}" as="d"><span style="width:8px;height:8px;border-radius:50%;background:{{d.c}}"></span></sc-for></span><span style="flex:1"><b style="font-weight:500;font-size:15px;display:block">Soil map of my field</b><span class="sub" style="font-size:12px">2 probes · updated 4 min ago</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8E8E8E" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg></button>
+<div class="card" style="margin-top:12px;padding:18px;display:flex;flex-direction:column;gap:14px">
+<span class="lbl">My devices</span>
+<div style="display:flex;gap:14px;align-items:center"><span style="width:40px;height:40px;border-radius:14px;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M5 9 Q12 3 19 9 M8 12 Q12 8.5 16 12"/><circle cx="12" cy="15.5" r="1.6"/></svg></span><span><b style="font-weight:500;font-size:15px;display:block">Water monitor · on the bank</b><span class="sub" style="font-size:12px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3FAF6B;margin-right:6px"></span>Working · battery 82% · solar</span></span></div>
+<div style="display:flex;gap:14px;align-items:center"><span style="width:40px;height:40px;border-radius:14px;background:#F2F2F0;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M12 3 V21 M9 6 H15"/></svg></span><span><b style="font-weight:500;font-size:15px;display:block">Soil probes · 2 in the field</b><span class="sub" style="font-size:12px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#E8A15A;margin-right:6px"></span>Probe 2 offline · technician Thu 14:00</span></span></div>
+<div style="background:#D9F6FF;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:500;color:#16183A">Soil probe check-up scheduled for January 14th</div>
+</div>
+<div class="card" style="margin-top:12px;padding:6px 18px">
+<sc-for list="{{settings}}" as="s"><div style="display:flex;align-items:center;gap:14px;height:52px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path x-d="{{s.ic}}"/></svg><span style="flex:1"><b style="font-weight:500;font-size:15px;display:block">{{s.a}}</b><span class="sub" style="font-size:12px">{{s.b}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8E8E8E" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6 L15.5 12 L9.5 18"/></svg></div></sc-for>
+</div>
+</div></div>
+
+</div>
+</div>
+
+<!-- TAB BAR -->
+<nav style="position:absolute;left:16px;right:16px;bottom:24px;height:68px;border-radius:34px;background:#1C1C1C;border:3px solid {{accent}};box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 8px">
+<sc-for list="{{tabs}}" as="t"><button onClick="{{t.go}}" aria-label="{{t.n}}" style="height:48px;border-radius:24px;padding:0 {{t.pad}};display:flex;align-items:center;gap:{{t.gap}};background:{{t.bg}};color:{{t.col}};font-size:15px;font-weight:500;transition:background .35s ease, color .35s ease, padding .4s cubic-bezier(.2,.8,.2,1), gap .4s ease">
+<sc-if value="{{t.home}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 L12 4 L20 11 V20 H14.5 V14.5 H9.5 V20 H4 Z"/></svg></sc-if>
+<sc-if value="{{t.water}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5 C12 3.5 6.5 10 6.5 14 A5.5 5.5 0 0 0 17.5 14 C17.5 10 12 3.5 12 3.5 Z"/></svg></sc-if>
+<sc-if value="{{t.soil}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5 V11.5 M12 11.5 C12 7.5 9 5.5 5 5.5 C5 9.5 8 11.5 12 11.5 Z M12 13 C12 9 15 7 19 7 C19 11 16 13 12 13 Z"/></svg></sc-if>
+<sc-if value="{{t.inbox}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5 H20 V16 H9.5 L5.5 20 V16 H4 Z"/></svg></sc-if>
+<sc-if value="{{t.prof}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5 C4.5 16 8 14 12 14 C16 14 19.5 16 19.5 20.5"/></svg></sc-if>
+<span style="display:inline-block;overflow:hidden;white-space:nowrap;max-width:{{t.lw}};opacity:{{t.lo}};transition:max-width .4s cubic-bezier(.2,.8,.2,1), opacity .3s ease">{{t.n}}</span>
+</button></sc-for>
+</nav>
+</div>
+
+<!-- B1 · WEATHER (over the app) -->
+<div style="position:absolute;inset:0;z-index:5;transform:translateX({{weatherX}});transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:-16px 0 40px rgba(22,24,58,{{weatherSh}})">
+<div class="scr" style="background:#F2F2F0;padding:56px 16px 40px;z-index:5">
+<button onClick="{{closeSub}}" aria-label="Back" style="width:44px;height:44px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 6 L8.5 12 L14.5 18"/></svg></button>
+<h1 style="margin:12px 8px 0;font-size:40px;font-weight:400;letter-spacing:-.03em">Weather</h1>
+<div class="lbl" style="padding:0 8px;margin-top:4px">Treviglio · Thursday 9 July</div>
+<div style="margin-top:16px;height:180px;border-radius:28px;background:#D9F6FF;position:relative;overflow:hidden">
+<span style="position:absolute;left:210px;top:14px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(242,201,76,.75),rgba(242,201,76,0) 70%)"></span>
+<svg width="76" height="76" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.6" stroke-linecap="round" style="position:absolute;left:237px;top:40px"><circle cx="12" cy="12" r="4"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M5.3 18.7 L7 17 M17 7 L18.7 5.3"/></svg>
+<div style="position:absolute;left:20px;top:14px;font-size:72px;font-weight:300;letter-spacing:-.05em">31°</div>
+<div style="position:absolute;left:20px;top:110px;font-size:16px;font-weight:500">Sunny, no rain for 5 days</div>
+<div class="sub" style="position:absolute;left:20px;top:136px;font-size:13px">Wind 8 km/h · humidity 38%</div>
+</div>
+<div class="card" style="margin-top:16px;padding:18px 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">
+<sc-for list="{{days}}" as="d"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="sub" style="font-size:13px;font-weight:500">{{d.d}}</span><span style="height:26px;display:flex;align-items:center"><sc-if value="{{d.sun}}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E8A15A" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3 V5 M12 19 V21 M3 12 H5 M19 12 H21 M5.6 5.6 L7 7 M17 17 L18.4 18.4 M5.6 18.4 L7 17 M17 7 L18.4 5.6"/></svg></sc-if><sc-if value="{{d.cloud}}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2F3447" stroke-width="1.8" stroke-linecap="round"><path d="M8 18 H17 A3.5 3.5 0 0 0 17 11 A5 5 0 0 0 7.6 12.1 A3 3 0 0 0 8 18 Z"/></svg></sc-if><sc-if value="{{d.rain}}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C7FA0" stroke-width="1.8" stroke-linecap="round"><path d="M8 15 H17 A3.5 3.5 0 0 0 17 8 A5 5 0 0 0 7.6 9.1 A3 3 0 0 0 8 15 Z M9 18 L8 21 M13 18 L12 21 M17 18 L16 21"/></svg></sc-if></span><span style="font-size:20px">{{d.t}}</span><span style="height:20px;width:42px;border-radius:10px;background:{{d.bg}};font-size:11px;font-weight:500;line-height:20px">{{d.r}}</span></div></sc-for>
+</div>
+<div style="margin-top:16px;border-radius:28px;padding:20px;background:linear-gradient(150deg,#FFE7A8,#F2A65A);position:relative;overflow:hidden">
+<span style="position:absolute;right:-20px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,242,200,.95),rgba(255,242,200,0) 70%)"></span>
+<div class="lbl" style="color:#8A4B14;position:relative">What it means for you</div>
+<div style="font-size:24px;line-height:28px;letter-spacing:-.02em;color:#6B3A0E;margin-top:8px;position:relative">Your soil will be dry by Thursday.</div>
+<p style="margin:10px 0 0;font-size:13px;line-height:18px;color:#6B3A0E;position:relative">Your turn is Thu 9:00, just in time. Predicted use is around 1,320 m³, 130 under your share.</p>
+</div>
+</div>
+</div>
+
+<!-- D1 · ASK THE APP -->
+<div style="position:absolute;inset:0;z-index:5;transform:translateX({{chatX}});transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:-16px 0 40px rgba(22,24,58,{{chatSh}})">
+<div style="position:absolute;inset:0;background:#F2F2F0;z-index:5;display:flex;flex-direction:column">
+<div style="padding:56px 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #E6E6E3">
+<button onClick="{{closeSub}}" aria-label="Back" style="width:44px;height:44px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 6 L8.5 12 L14.5 18"/></svg></button>
+<svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BD8F8"/><stop offset="1" stop-color="#5B97EE"/></linearGradient></defs><rect width="100" height="100" rx="27" fill="url(#lg1)"/><path d="M-4 60 C 8 52, 20 53, 25 63 C 30 73, 32 84, 50 85 C 66 86, 77 78, 75 65 C 73 54, 60 51, 47 48 C 32 45, 26 38, 29 28 C 33 17, 49 15, 59 19 C 69 23, 71 31, 74 38 C 78 47, 86 50, 104 42" fill="none" stroke="#FFFFFF" stroke-width="11.5" stroke-linecap="round"/></svg>
+<span><b style="font-weight:500;font-size:17px;display:block">Ask the app</b><span class="sub" style="font-size:12px">assistant · answers in seconds</span></span>
+</div>
+<div class="scr" style="position:relative;flex:1;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;color:#8E8E8E;align-self:center">Today 07:58</span>
+<div style="align-self:flex-end;max-width:262px;background:#1C1C1C;color:#FFFFFF;border-radius:22px;padding:14px 16px;font-size:15px;line-height:21px">My soil probe stopped. What do I do?</div>
+<div style="align-self:flex-start;max-width:294px;background:#FFFFFF;border-radius:22px;padding:14px 16px;font-size:15px;line-height:21px">It last sent data at 03:12. I’ve flagged the gap, so it won’t count against you. Shall I book a technician?</div>
+<sc-if value="{{notBooked}}"><div style="display:flex;gap:8px"><button onClick="{{book}}" style="height:40px;padding:0 16px;border-radius:20px;background:#38D5FF;font-size:14px;font-weight:500">Book a technician</button><button style="height:40px;padding:0 16px;border-radius:20px;background:#FFFFFF;border:1.5px solid #E6E6E3;font-size:14px;font-weight:500">Not now</button></div></sc-if>
+<sc-if value="{{booked}}">
+<div style="align-self:flex-end;background:#1C1C1C;color:#FFFFFF;border-radius:22px;padding:14px 16px;font-size:15px">Book it, please.</div>
+<div style="align-self:flex-start;width:294px;background:#FFFFFF;border-radius:22px;padding:14px 12px 12px;box-sizing:border-box"><div style="font-size:15px;line-height:21px;padding:0 4px">Done. You will get a reminder the evening before.</div><div style="margin-top:10px;background:#D9F6FF;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5 C4.5 16 8 14 12 14 C16 14 19.5 16 19.5 20.5"/></svg><span><b style="font-weight:500;font-size:14px;display:block">Osmosi technician</b><span class="sub" style="font-size:12px">Thursday 14:00 · probe 2 replaced</span></span></div></div>
+</sc-if>
+<span class="lbl" style="margin-top:8px">Try asking</span>
+<span style="align-self:flex-start;height:34px;padding:0 14px;border-radius:17px;background:#FFFFFF;border:1.5px solid #E6E6E3;font-size:13px;font-weight:500;line-height:31px">Why is my share smaller this week?</span>
+<span style="align-self:flex-start;height:34px;padding:0 14px;border-radius:17px;background:#FFFFFF;border:1.5px solid #E6E6E3;font-size:13px;font-weight:500;line-height:31px">When is my next turn?</span>
+</div>
+<div style="padding:10px 16px 30px"><div style="height:56px;border-radius:28px;background:#FFFFFF;border:1.5px solid #E6E6E3;display:flex;align-items:center;padding:0 6px 0 18px;gap:10px"><label for="ask" style="position:absolute;left:-9999px">Message</label><input id="ask" placeholder="Type, or hold to speak" style="flex:1;min-width:0;border:0;outline:none;font:15px 'Bricolage Grotesque',sans-serif;background:none"><button aria-label="Hold to speak" style="width:36px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5 A6.5 6.5 0 0 0 18.5 11.5 M12 18 V21"/></svg></button><button aria-label="Send" style="width:44px;height:44px;border-radius:50%;background:#1C1C1C;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12 L20 4.5 L14 20 L11.5 13 Z M11.5 13 L20 4.5"/></svg></button></div></div>
+</div>
+</div>
+
+<!-- STATUS BAR + HOME INDICATOR -->
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 40px;font-size:16px;font-weight:500;color:{{statusCol}};z-index:9;pointer-events:none;transition:color .5s ease"><span>9:41</span><svg width="72" height="14" viewBox="0 0 72 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><circle cx="33" cy="11.5" r="1.8"/><path d="M26 5 Q33 -1 40 5 M29 8 Q33 4.5 37 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="46" y="1" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/><rect x="48" y="3" width="17" height="8" rx="2"/></svg></div>
+<div aria-hidden="true" style="position:absolute;left:128px;bottom:9px;width:134px;height:5px;border-radius:3px;background:{{statusCol}};z-index:9;transition:background .5s ease"></div>
+</div>
+</template>
+
+<script>
+/* ---------- tiny template runtime (holes, sc-if, sc-for, events, DOM morphing) ---------- */
+(function () {
+  const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
+  const KEY = /\{\{\s*([\w.$]+)\s*\}\}/;
+  const EVENTS = { onclick: 'click', onpointerdown: 'pointerdown', onpointermove: 'pointermove', onpointerup: 'pointerup', onpointerleave: 'pointerleave', onpointercancel: 'pointercancel' };
+  const look = (ctx, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), ctx);
+  const keyOf = (s) => { const m = KEY.exec(s || ''); return m ? m[1] : ''; };
+  const sub = (str, ctx) => str.replace(HOLE, (_, p) => { const v = look(ctx, p); return v == null ? '' : String(v); });
+
+  let handlers = [];
+  function renderChildren(src, ctx, out) { for (const n of src.childNodes) renderNode(n, ctx, out); }
+  function renderNode(n, ctx, out) {
+    if (n.nodeType === 3) { out.appendChild(document.createTextNode(sub(n.nodeValue, ctx))); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.localName;
+    if (tag === 'sc-if') { if (look(ctx, keyOf(n.getAttribute('value')))) renderChildren(n, ctx, out); return; }
+    if (tag === 'sc-for') {
+      const list = look(ctx, keyOf(n.getAttribute('list'))) || [];
+      const as = n.getAttribute('as');
+      list.forEach((item) => { const c = Object.create(ctx); c[as] = item; renderChildren(n, c, out); });
+      return;
+    }
+    const el = document.importNode(n, false);
+    for (const a of Array.from(el.attributes)) {
+      const name = a.name.toLowerCase();
+      if (EVENTS[name]) {
+        el.removeAttribute(a.name);
+        const fn = look(ctx, keyOf(a.value));
+        if (typeof fn === 'function') { handlers.push(fn); el.setAttribute('data-ev-' + EVENTS[name], String(handlers.length - 1)); }
+      } else if (a.name.indexOf('x-') === 0) {
+        el.removeAttribute(a.name); el.setAttribute(a.name.slice(2), sub(a.value, ctx));
+      } else if (a.value.indexOf('{{') !== -1) {
+        el.setAttribute(a.name, sub(a.value, ctx));
+      }
+    }
+    renderChildren(n, ctx, el);
+    out.appendChild(el);
+  }
+  function syncAttrs(l, f) {
+    for (const a of Array.from(l.attributes)) if (!f.hasAttribute(a.name)) l.removeAttribute(a.name);
+    for (const a of Array.from(f.attributes)) if (l.getAttribute(a.name) !== a.value) l.setAttribute(a.name, a.value);
+  }
+  function morph(live, fresh) {
+    const F = Array.from(fresh.childNodes);
+    for (let i = 0; i < F.length; i++) {
+      const f = F[i], l = live.childNodes[i];
+      if (!l) { live.appendChild(f); continue; }
+      if (l.nodeType !== f.nodeType || l.nodeName !== f.nodeName) { live.replaceChild(f, l); continue; }
+      if (l.nodeType === 3) { if (l.nodeValue !== f.nodeValue) l.nodeValue = f.nodeValue; continue; }
+      if (l.nodeType === 1) { syncAttrs(l, f); morph(l, f); }
+    }
+    while (live.childNodes.length > F.length) live.removeChild(live.lastChild);
+  }
+
+  window.DCLogic = class DCLogic {
+    constructor(props) { this.props = props; this.state = {}; }
+    setState(o) { this.state = Object.assign({}, this.state, o); window.__dcRender && window.__dcRender(); }
+  };
+
+  window.mountDC = function (root, tpl, Component, props) {
+    let comp = new Component(Object.assign({}, props));
+    function render() {
+      handlers = [];
+      const out = document.createElement('div');
+      renderChildren(tpl.content, comp.renderVals(), out);
+      morph(root, out);
+    }
+    window.__dcRender = render;
+    const find = (target, type) => {
+      for (let el = target; el && el !== root.parentNode; el = el.parentElement) {
+        const id = el.getAttribute && el.getAttribute('data-ev-' + type);
+        if (id != null) return handlers[+id];
+      }
+    };
+    ['click', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((t) =>
+      root.addEventListener(t, (e) => { const h = find(e.target, t); if (h) h(e); }));
+    root.addEventListener('pointerleave', (e) => {
+      const id = e.target.getAttribute && e.target.getAttribute('data-ev-pointerleave');
+      if (id != null && handlers[+id]) handlers[+id](e);
+    }, true);
+    render();
+    return {
+      setProps(p) { Object.assign(comp.props, p); render(); },
+      restart(p) { comp = new Component(Object.assign({}, comp.props, p || {})); render(); }
+    };
+  };
+})();
+
+/* ---------- the prototype's own logic (unchanged from the design canvas) ---------- */
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { onb: (p.startAt === 'Home') ? 3 : 0, tab: 0, sub: null, seg: 'avail', filter: 'All', booked: false }; this.sx = null; }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const lvl = this.props.availability ?? 'Medium scarcity';
+    const L = {
+      'Normal': { a:'#38D5FF', t:'#D9F6FF', b:'Normal availability: full flow this week', n:'Normal', note:'Full flow expected. Your turns run as planned.', i:0 },
+      'Watch': { a:'#F2C94C', t:'#FBF4DA', b:'Watch: flow may drop next week', n:'Watch', note:'The lake is lower than usual. The consorzio is watching the flow.', i:1 },
+      'Medium scarcity': { a:'#E8A15A', t:'#FBF1E6', b:'Medium scarcity: flow may drop to 80%', n:'Medium scarcity', note:'The consorzio expects about 80% of the usual flow from Monday. Your turns stay the same.', i:2 },
+      'Severe': { a:'#E0605A', t:'#FCE3E1', b:'Severe scarcity: flow cut to 60%', n:'Severe scarcity', note:'Flow cut to about 60% this week. The consorzio has shared the reason with every farmer.', i:3 }
+    }[lvl] || {};
+    const go = (n) => () => set({ tab: n, sub: null });
+    const names = ['Home','Water','Soil','Inbox','Profile'];
+    const tabs = names.map((n, i) => ({ n, go: go(i), active: s.tab === i, bg: s.tab === i ? '#38D5FF' : 'transparent', col: s.tab === i ? '#1C1C1C' : '#FFFFFF', pad: s.tab === i ? '18px' : '12px', gap: s.tab === i ? '8px' : '0px', lw: s.tab === i ? '80px' : '0px', lo: s.tab === i ? 1 : 0, home: i===0, water: i===1, soil: i===2, inbox: i===3, prof: i===4 }));
+    const mix = (a, b, t) => { const h = (x) => [1,3,5].map(k => parseInt(x.slice(k,k+2),16)); const A=h(a), B=h(b); return 'rgb(' + A.map((v,k)=>Math.round(v+(B[k]-v)*t)).join(',') + ')'; };
+    const sc = (v) => v < 0.5 ? mix('#E6A15C','#EBDCC6',v/0.5) : mix('#EBDCC6','#38D5FF',(v-0.5)/0.5);
+    const dots = []; for (let r=0;r<7;r++) for (let c=0;c<11;c++) { const v=Math.max(0,Math.min(1,1.05-(c/10)*0.75-(r/6)*0.55+Math.sin(c*1.3+r)*0.06)); dots.push({ c: sc(v) }); }
+    const thumb = []; for (let r=0;r<4;r++) for (let c=0;c<6;c++){ const v=1-(c/5)*0.8-(r/3)*0.4; thumb.push({ c: v>0.6?'#38D5FF':(v>0.35?'#EBDCC6':'#E6A15C') }); }
+    const allMsgs = [
+      { cat:'Consorzio', kC:true, rad:'50%', av:'#16183A', t:'Turn moved to Thu 9:00', s:'Consorzio Est Ticino Villoresi: was 12:00, because of the flow cut.', time:'08:12', unread:true },
+      { cat:'Consorzio', kDot:true, dot:L.a, rad:'50%', av:L.t, t:L.n + ' from Mon', s:'Flow about 80% of usual. Your turn order stays the same.', time:'Sun', unread:true },
+      { cat:'Chats', kLogo:true, rad:'12px', av:'transparent', t:'Ask the app', s:'Done: technician booked for Thu 14:00, before your turn.', time:'Tue', unread:false, chat:true },
+      { cat:'Alerts', kProbe:true, rad:'50%', av:'#F2F2F0', t:'Probe 2 stopped sending', s:'Data gap flagged, not counted against you.', time:'Tue', unread:false },
+      { cat:'Alerts', kPerson:true, rad:'50%', av:'#F2F2F0', t:'Anna finished early', s:'Your water may arrive about 20 minutes sooner.', time:'Mon', unread:false }
+    ];
+    const msgs = allMsgs.filter(m => s.filter === 'All' || m.cat === s.filter).map(m => ({ ...m, open: m.chat ? () => set({ sub: 'chat' }) : () => {} }));
+    const filters = ['All','Consorzio','Chats','Alerts'].map(n => ({ n, pick: () => set({ filter: n }), bg: s.filter===n?'#1C1C1C':'transparent', col: s.filter===n?'#FFFFFF':'rgba(47,52,71,.72)' }));
+    const seg = (k) => ({ bg: s.seg===k?'#1C1C1C':'transparent', col: s.seg===k?'#FFFFFF':'rgba(47,52,71,.72)' });
+    const app = s.onb >= 3;
+    return {
+      onb0: s.onb === 0, onb1: s.onb === 1, onb2: s.onb === 2, app,
+      goOnb1: () => set({ onb: 1 }), goOnb2: () => set({ onb: 2 }), goApp: () => set({ onb: 3, tab: 0 }),
+      tabs, trackX: (-390 * s.tab + (s.drag ? Math.max(-120, Math.min(120, (s.tab===0 && s.dx>0) || (s.tab===4 && s.dx<0) ? s.dx*0.3 : s.dx)) : 0)) + 'px', trackTr: s.drag ? 'none' : 'transform .5s cubic-bezier(.2,.8,.2,1)',
+      splashOp: s.onb===0?1:0, splashScale: s.onb===0?1:1.08, splashPE: s.onb===0?'auto':'none',
+      onbOp: s.onb<3?1:0, onbScale: s.onb<3?1:0.97, onbPE: s.onb>=1&&s.onb<3?'auto':'none', stepX: s.onb>=2?'-390px':'0px', s1Op: s.onb>=2?0.3:1, s2Op: s.onb>=2?1:0.3, fill2: s.onb>=2?'100%':'0%', stepN: s.onb>=2?2:1,
+      appOp: s.onb>=3?1:0, appY: s.onb>=3?'0px':'30px', appScale: s.onb>=3?1:0.98,
+      weatherX: s.sub==='weather'?'0%':'105%', weatherSh: s.sub==='weather'?0.18:0, chatX: s.sub==='chat'?'0%':'105%', chatSh: s.sub==='chat'?0.18:0,
+      goWater: go(1), goSoil: go(2), goProfile: go(4),
+      openWeather: () => set({ sub: 'weather' }), closeSub: () => set({ sub: null }),
+      weather: app && s.sub === 'weather', chat: app && s.sub === 'chat',
+      swipeStart: (e) => { this.sx = e.clientX; this.setState({ drag: false, dx: 0 }); },
+      swipeMove: (e) => { if (this.sx == null) return; const dx = e.clientX - this.sx; if (!this.state.drag && Math.abs(dx) < 8) return; this.setState({ drag: true, dx }); },
+      swipeEnd: (e) => { if (this.sx == null) return; const dx = e.clientX - this.sx; this.sx = null; if (this.state.drag) this.setState({ drag: false, dx: 0 }); if (Math.abs(dx) < 50) return; const n = Math.max(0, Math.min(4, this.state.tab + (dx < 0 ? 1 : -1))); if (n !== this.state.tab) set({ tab: n }); },
+      accent: L.a, availTint: L.t, bannerText: L.b, levelName: L.n, levelNote: L.note,
+      op0: L.i===0?1:.4, op1: L.i===1?1:.4, op2: L.i===2?1:.4, op3: L.i===3?1:.4, markerLeft: 'calc(' + (L.i*25 + 12.5) + '% - 9px)',
+      segAvail: s.seg==='avail', segUsage: s.seg==='usage', segTurns: s.seg==='turns',
+      segA: () => set({ seg:'avail' }), segU: () => set({ seg:'usage' }), segT: () => set({ seg:'turns' }),
+      segABg: seg('avail').bg, segACol: seg('avail').col, segUBg: seg('usage').bg, segUCol: seg('usage').col, segTBg: seg('turns').bg, segTCol: seg('turns').col,
+      usage: [ { d:'9 Jul', r:'1,380', s:'1,450', p:'95%' }, { d:'6 Jul', r:'1,310', s:'1,450', p:'90%' }, { d:'2 Jul', r:'1,180', s:'1,300', p:'91%' }, { d:'25 Jun', r:'1,450', s:'1,450', p:'100%' }, { d:'18 Jun', r:'1,400', s:'1,450', p:'97%' } ],
+      turns: [ { n:'Luca', h:'00:00–03:00', s:'Done', dot:'#8E8E8E', bg:'#F2F2F0', col:'#1C1C1C' }, { n:'Marta', h:'03:00–06:00', s:'Done', dot:'#8E8E8E', bg:'#F2F2F0', col:'#1C1C1C' }, { n:'Paolo', h:'06:00–09:00', s:'Irrigating now', dot:'#38D5FF', bg:'#D9F6FF', col:'#1C1C1C' }, { n:'Anna', h:'09:00–12:00', s:'Next', dot:'#1C1C1C', bg:'#1C1C1C', col:'#FFFFFF' }, { n:'You · Davide', h:'Thu 9:00 · 1,450 m³ share', s:'Your turn', dot:'#38D5FF', bg:'#FFFFFF', col:'#1C1C1C' } ],
+      dots, thumb, msgs, filters,
+      bars: [ { h:'52px', c:'#3A3A3A' }, { h:'56px', c:'#3A3A3A' }, { h:'44px', c:'#3A3A3A' }, { h:'48px', c:'#3A3A3A' }, { h:'54px', c:'#38D5FF' } ],
+      settings: [ { a:'Notifications', b:'Turns, alerts, consorzio', ic:'M6 16.5 V11 A6 6 0 0 1 18 11 V16.5 L19.5 18 H4.5 Z M10 20.5 H14' }, { a:'Privacy', b:'Only you and the consorzio see your water', ic:'M12 3.5 L19 6 V11.5 C19 16 16 19 12 20.5 C8 19 5 16 5 11.5 V6 Z' }, { a:'Language', b:'Italiano', ic:'M12 3.5 A8.5 8.5 0 1 0 12 20.5 A8.5 8.5 0 1 0 12 3.5 Z M3.5 12 H20.5 M12 3.5 C9.5 6 9.5 18 12 20.5 C14.5 18 14.5 6 12 3.5' }, { a:'Help and guide', b:'The app guide from your kit box', ic:'M12 3.5 A8.5 8.5 0 1 0 12 20.5 A8.5 8.5 0 1 0 12 3.5 Z M9.6 9.5 A2.5 2.5 0 1 1 12 12.4 V14 M12 17 V17.2' } ],
+      days: [ { d:'Fri', sun:true, t:'32°', r:'0%', bg:'#F2F2F0' }, { d:'Sat', sun:true, t:'33°', r:'0%', bg:'#F2F2F0' }, { d:'Sun', cloud:true, t:'30°', r:'10%', bg:'#F2F2F0' }, { d:'Mon', cloud:true, t:'29°', r:'30%', bg:'#F2F2F0' }, { d:'Tue', rain:true, t:'26°', r:'70%', bg:'#38D5FF' } ],
+      book: () => set({ booked: true }), booked: s.booked, notBooked: !s.booked,
+      statusCol: s.onb === 0 ? '#FFFFFF' : '#1C1C1C'
+    };
+  }
+}
+
+/* ---------- page wiring ---------- */
+(function () {
+  const q = new URLSearchParams(location.search);
+  const LEVELS = ['Normal', 'Watch', 'Medium scarcity', 'Severe'];
+  const qLevel = LEVELS.find((l) => l.toLowerCase().startsWith((q.get('availability') || '').toLowerCase()) && q.get('availability'));
+  let level = qLevel || 'Medium scarcity';
+  const app = mountDC(document.getElementById('app'), document.getElementById('tpl'), Component, {
+    availability: level, startAt: (q.get('start') || '').toLowerCase() === 'home' ? 'Home' : 'Splash'
+  });
+
+  const btns = Array.from(document.querySelectorAll('#levels button'));
+  const mark = () => btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
+  btns.forEach((b) => b.addEventListener('click', () => { level = b.dataset.level; app.setProps({ availability: level }); mark(); }));
+  mark();
+  document.getElementById('restart').addEventListener('click', () => app.restart({ startAt: 'Splash' }));
+
+  const wrap = document.getElementById('phoneWrap'), phone = document.getElementById('app');
+  function fit() {
+    const narrow = innerWidth < 760;
+    const s = Math.min(1, (innerWidth - 24) / 390, narrow ? Infinity : (innerHeight - 48) / 844);
+    phone.style.transform = 'scale(' + s + ')';
+    wrap.style.width = 390 * s + 'px';
+    wrap.style.height = 844 * s + 'px';
+    wrap.style.borderRadius = 48 * s + 'px';
+  }
+  addEventListener('resize', fit); fit();
+})();
+</script>
+</body>
+</html>
